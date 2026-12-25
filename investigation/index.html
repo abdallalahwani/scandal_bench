@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier disclosures · ScandalBench</title>
+<style>
+:root{--ink:#172e32;--green:#006556;--rust:#a5381b;--muted:#546465;--rule:#c9cec6;--paper:#fffef9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f2ea;color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;background:var(--ink);color:white;z-index:2}
+.wrap{width:min(95%,1540px);margin:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header .row{min-height:72px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:10px;font:bold 25px Georgia,serif;letter-spacing:-1px}
+#budget{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+meter{width:100%;height:12px;display:block;accent-color:#75d3af}
+meter::-webkit-meter-optimum-value{background:#75d3af}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal 28px/1.13 Georgia,serif;letter-spacing:-.035em}
+h1{font-size:clamp(36px,4vw,64px);margin-top:9px}
+.tag{font:bold 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--rust)}
+.brief{display:grid;grid-template-columns:30% 1fr;gap:4%;padding:32px 0;border-bottom:4px double var(--ink)}
+#brief,#body,#explanation{white-space:pre-wrap}
+#brief{max-width:88ch;align-self:center;line-height:1.65}
+nav{display:none}
+a{color:var(--green);font-weight:650}
+main{padding-bottom:60px}
+.desk{display:grid;grid-template-columns:minmax(260px,24%) 1fr minmax(275px,24%);gap:clamp(16px,2vw,36px);margin-top:26px;align-items:start}
+.desk>*{min-width:0}
+section,article,[tabindex],button,input,select{scroll-margin-block:96px}
+button,input,select{font:inherit;color:inherit;border:1px solid #85928e;border-radius:5px;background:var(--paper);min-height:44px;padding:8px 10px}
+button{cursor:pointer;font-size:14px;font-weight:650}
+button:hover:not(:disabled),button[aria-pressed=true]{color:var(--green);background:#dfede6;border-color:var(--green)}
+button:disabled{cursor:default;opacity:.62}
+:focus-visible{outline:3px solid #b54316;outline-offset:2px}
+input,select{width:100%;min-width:0}
+label{display:block;font-weight:650;font-size:14px;margin:17px 0 5px}
+small,.hint{font-size:14px;color:var(--muted)}
+#filter{width:100%;margin:7px 0 12px}
+#directory{max-height:65vh;overflow:auto;padding:5px;margin:0 -5px}
+#directory button{width:100%;display:block;text-align:left;border:0;border-radius:0;border-top:1px solid var(--rule);padding:13px 10px;background:transparent}
+#directory button[aria-current=true]{background:#dbe9df;box-shadow:inset 4px 0 var(--green)}
+#directory strong{display:block;font-size:16px;margin:4px 0}
+#directory small{font-weight:400}
+.state{font-size:12px;color:var(--green)}
+article{background:var(--paper);border:1px solid var(--rule);padding:clamp(18px,2.3vw,42px);box-shadow:0 4px 0 -1px #e1e2d9,0 5px 0 -1px var(--rule)}
+#empty{text-align:center;padding:76px 0 100px}
+#empty p{max-width:32ch;margin:12px auto}
+#empty svg{width:150px;margin-bottom:20px}
+#title{margin:24px 0 10px;font-size:clamp(28px,2.6vw,40px)}
+#body{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;font:15px/1.75 ui-monospace,monospace}
+#body[hidden]+nav{display:none}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+#form{border-top:4px solid var(--ink);padding-top:14px}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+h3{font-size:22px;margin:24px 0 8px}
+#citations button{width:100%;text-align:left;margin:3px 0;display:flex;justify-content:space-between;gap:10px}
+#citations span{color:var(--rust)}
+.primary{background:var(--green);color:white;border-color:transparent;width:100%;margin:16px 0 6px;font-size:16px}
+#error{padding:14px;background:#ffe1ce;border-left:4px solid var(--rust);margin-top:14px}
+#result{margin-top:22px;padding:24px;background:var(--paper);border-top:5px solid var(--rust)}
+#result.pass{border-color:var(--green)}
+#checks{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+#checks li{padding:5px 10px;color:var(--rust);background:#ffede2;font-weight:650;font-size:14px}
+#checks .ok{background:#dceee4;color:#105a47}
+#next{width:auto;margin:0}
+#answer{font-weight:650;margin:12px 0}
+@media(max-width:990px){
+ .desk{grid-template-columns: minmax(245px,34%) 1fr}
+ #form{grid-column:1/-1}
+ nav{display:flex;justify-content:space-around;gap:8px;padding-top:18px;font-size:14px}
+}
+@media(max-width:700px){
+ .wrap{width:92%}
+ header .row{min-height:64px}
+ .brand{font-size:19px;gap:5px}
+ .brand svg{width:22px}
+ #budget{font-size:12px}
+ .desk,.brief{display:block}
+ .brief{padding:22px 0}
+ #brief{margin-top:16px}
+ #directory{max-height:44vh}
+ article,#form{margin-top:24px}
+ #empty{padding:20px 0}
+ #empty svg{width:92px}
+ #result{padding:16px}
+}
+</style>
+</head>
+<body>
+<main><h1>This exercise is permanently retired.</h1></main>
+<template>
+<header><div class="wrap row">
+<div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#9ae0c1" stroke-width="3"><path d="M3 2v28h26M10 3h19M10 10h14M10 17h19M10 24h10"/></svg>ScandalBench</div>
+<div><div id="budget" role="status">Loading case…</div><meter hidden id="meter" aria-label="Reads remaining"></meter></div>
+</div></header>
+<main class="wrap">
+<div id="error" role="alert" tabindex="-1" hidden><span id="message"></span> <button id="retry" hidden>Try again</button></div>
+<div id="case" hidden>
+<section class="brief" tabindex="-1" id="overview">
+<div><div class="tag">Fictional case file</div><h1>Supplier disclosures</h1></div>
+<p id="brief"></p>
+</section>
+<section id="result" tabindex="-1" hidden aria-labelledby="grade">
+<div class="row"><h2 id="grade"></h2><button id="next" class="primary">Next case →</button></div>
+<p id="uncertain" hidden>The server may have received your finding. Your answers are locked to prevent a second attempt. You can review them below or move to the next case.</p>
+<div id="details">
+<ul id="checks"></ul>
+<p class="hint">Evidence passes when you cite exactly the required documents and have read each one.</p>
+<h3>Case resolution</h3>
+<p id="answer"></p><p id="explanation"></p>
+<h3>Required evidence</h3><ul id="required"></ul>
+</div>
+</section>
+<nav aria-label="Case sections"><a href="#index">Evidence</a><a href="#reader">Reader</a><a href="#form">Finding</a></nav>
+<div class="desk">
+<section id="index" tabindex="-1">
+<div class="row"><h2>Evidence</h2><small id="count" role="status"></small></div>
+<label for="search">Search titles</label>
+<input type="search" id="search" placeholder="Find a document…">
+<select id="filter" aria-label="Filter evidence">
+<option value="all">All documents</option><option value="unread">Unread</option>
+<option value="read">Read</option><option value="cited">Cited</option>
+</select>
+<div id="directory"></div>
+</section>
+<article id="reader" tabindex="-1" aria-label="Document reader">
+<div class="row"><div class="tag" id="reference">Document reader</div><button hidden id="cite">+ Cite document</button></div>
+<div id="empty">
+<svg viewBox="0 0 160 125" aria-hidden="true" stroke="#172e32" stroke-width="2" stroke-linejoin="round">
+<path fill="#e7b67b" d="M12 108V30H59L72 43H140V108Z"/>
+<g transform="rotate(-8 80 53)"><path fill="#fffef9" d="M39 12H124V97H39Z"/><path d="M50 29H89M50 39H111M50 49H111M50 59H92"/></g>
+<path fill="#a5d1c0" d="M12 108L27 58H154L140 108Z"/>
+<path fill="#fffef9" d="M42 73H87V88H42Z"/><path d="M49 80H80"/>
+</svg>
+<h2>Open a document</h2>
+<p class="hint">Choose a title from Evidence. Each new document costs one read. Reopening it is free.</p>
+</div>
+<h2 id="title"></h2><p class="hint" id="source"></p><div id="body" hidden></div>
+<nav aria-label="After reading"><a href="#index">↑ Evidence</a><a href="#form">Your finding ↓</a></nav>
+</article>
+<form id="form" tabindex="-1" autocomplete="off">
+<h2>Your finding</h2>
+<fieldset id="fields">
+<label for="verdict">Disclosure verdict</label>
+<select id="verdict" required><option value="">Select a verdict…</option><option value="omitted">Disclosure omitted</option><option value="clear">Clear</option><option value="insufficient">Insufficient evidence</option></select>
+<label for="supplier">Supplier’s exact name</label><input id="supplier" required pattern=".*\S.*">
+<label for="amount">Total paid in scope (£)</label><input id="amount" required inputmode="numeric" pattern="[0-9]+" title="Enter whole pounds using digits only" placeholder="Whole pounds">
+<h3>Citations</h3><div id="citations" aria-live="polite"></div>
+<button class="primary" type="submit" id="submit">Submit finding →</button>
+<p class="hint" id="attempt">One attempt per case. Check your citations before submitting.</p>
+</fieldset>
+</form>
+</div>
+</div>
+</main>
+<script type="text/plain">
+'use strict';
+const $ = id => document.getElementById(id);
+const reads = new Map(), cited = new Set();
+let documents = [], current = null, remaining = 0, busy = false, caseClosed = false;
+
+function element(tag, text, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+class RequestRejected extends Error {}
+
+async function request(path, payload) {
+  const options = {cache: 'no-store'};
+  if (payload) Object.assign(options, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  });
+  const response = await fetch('/api/' + path, options);
+  const data = await response.json();
+  if (!response.ok) throw new RequestRejected(data.error || 'Request failed. Please try again.');
+  return data;
+}
+
+function focusSection(id) {
+  $(id).focus({preventScroll:true});
+  $(id).scrollIntoView({block:'start'});
+}
+
+function showError(error, retry = false) {
+  $('message').textContent = error.message || 'Unable to load data.';
+  $('retry').hidden = !retry;
+  $('error').hidden = false;
+  focusSection('error');
+}
+
+function lock(value) {
+  busy = value;
+  if (busy) $('error').hidden = true;
+  $('fields').disabled = busy || caseClosed;
+  $('cite').disabled = busy || caseClosed;
+  $('next').disabled = $('retry').disabled = busy;
+  $('directory').setAttribute('aria-busy', String(busy));
+}
+
+function renderDirectory() {
+  const query = $('search').value.trim().toLowerCase();
+  const filter = $('filter').value;
+  const list = $('directory');
+  list.replaceChildren();
+  for (const doc of documents) {
+    const read = reads.has(doc.id), selected = cited.has(doc.id);
+    if (!doc.title.toLowerCase().includes(query) ||
+        (filter === 'unread' && read) || (filter === 'read' && !read) ||
+        (filter === 'cited' && !selected)) continue;
+    const button = element('button', '');
+    const line = element('div', '', 'row');
+    const status = selected ? 'Cited' : read ? 'Read · free' : caseClosed ? 'Unread' : remaining ? '1 read' : 'No reads left';
+    line.append(element('span', doc.id, 'tag'), element('span', status, 'state'));
+    button.append(line, element('strong', doc.title), element('small', doc.source));
+    button.disabled = !read && (caseClosed || !remaining);
+    if (current === doc.id) button.setAttribute('aria-current','true');
+    button.onclick = () => openDocument(doc.id);
+    list.append(button);
+  }
+  $('count').textContent = list.childElementCount + ' of ' + documents.length;
+  if (!list.childElementCount) list.append(element('p', 'No matches. Try another search or filter.', 'hint'));
+}
+
+function render() {
+  $('budget').textContent = caseClosed ? 'Case closed' : remaining + ' / ' + $('meter').max + ' reads left';
+  $('meter').hidden = caseClosed;
+  $('meter').value = remaining;
+  renderDirectory();
+  $('empty').hidden = $('cite').hidden = true;
+  $('body').hidden = current === null;
+  if (current !== null) {
+    const doc = reads.get(current);
+    $('reference').textContent = 'Document ' + doc.id;
+    $('title').textContent = doc.title;
+    $('source').textContent = doc.source;
+    $('body').textContent = doc.body;
+    $('cite').hidden = caseClosed;
+    $('cite').textContent = cited.has(current) ? 'Remove citation' : '+ Cite document';
+    $('cite').setAttribute('aria-pressed', String(cited.has(current)));
+  } else {
+    $('empty').hidden = false;
+    $('reference').textContent = 'Document reader';
+    for (const id of ['title','source','body']) $(id).textContent = '';
+  }
+  const citations = $('citations');
+  citations.replaceChildren();
+  if (!cited.size) citations.append(element('p', 'Cite a document from the reader to add it here.', 'hint'));
+  for (const id of cited) {
+    const label = id + ' · ' + reads.get(id).title;
+    if (caseClosed) {
+      citations.append(element('p', label));
+      continue;
+    }
+    const remove = element('button', label);
+    remove.type = 'button';
+    remove.append(element('span', '×'));
+    remove.setAttribute('aria-label', 'Remove citation ' + label);
+    remove.onclick = () => {
+      cited.delete(id);
+      render();
+      (citations.querySelector('button') || $('submit')).focus();
+    };
+    citations.append(remove);
+  }
+}
+
+async function start() {
+  if (busy) return;
+  lock(true);
+  $('budget').textContent = 'Loading case…';
+  $('meter').hidden = true;
+  try {
+    const data = await request('start');
+    documents = data.documents;
+    remaining = $('meter').max = data.limit;
+    $('brief').textContent = data.brief;
+    reads.clear();
+    cited.clear();
+    current = null;
+    caseClosed = false;
+    $('form').reset();
+    $('amount').setCustomValidity('');
+    $('search').value = '';
+    $('filter').value = 'all';
+    $('directory').scrollTop = 0;
+    $('result').hidden = true;
+    $('uncertain').hidden = true;
+    $('details').hidden = false;
+    for (const id of ['grade','checks','answer','explanation','required']) $(id).replaceChildren();
+    $('attempt').textContent = 'One attempt per case. Check your citations before submitting.';
+    $('submit').hidden = false;
+    $('case').hidden = false;
+    render();
+    focusSection('overview');
+  } catch (error) {
+    $('budget').textContent = 'Case unavailable';
+    showError(error, true);
+  } finally { lock(false); }
+}
+
+async function openDocument(id) {
+  if (busy) return;
+  lock(true);
+  try {
+    if (!reads.has(id)) {
+      $('budget').textContent = 'Opening ' + id + '…';
+      const doc = await request('read', {id});
+      if (doc.id !== id || typeof doc.body !== 'string' || !Number.isInteger(doc.remaining))
+        throw new Error('Unexpected document response. Try opening it again.');
+      reads.set(id, doc);
+      remaining = doc.remaining;
+    }
+    current = id;
+    render();
+    focusSection('reader');
+  } catch (error) {
+    render();
+    showError(error);
+  } finally { lock(false); }
+}
+
+function resolution({passed, checks, truth}) {
+  $('grade').textContent = passed ? 'Finding verified' : 'Finding did not pass';
+  $('result').classList.toggle('pass', passed);
+  $('checks').replaceChildren();
+  for (const [key, ok] of Object.entries(checks)) {
+    const label = key.replaceAll('_', ' ');
+    $('checks').append(element('li', (ok ? 'Pass · ' : 'Fail · ') + label, ok ? 'ok' : ''));
+  }
+  const verdict = Array.from($('verdict').options).find(option => option.value === truth.verdict);
+  $('answer').textContent = [verdict?.text || truth.verdict, truth.supplier,
+    '£' + truth.amount.toLocaleString('en-GB')].join(' · ');
+  $('explanation').textContent = truth.explanation;
+  $('required').replaceChildren();
+  for (const id of truth.evidence) {
+    const title = documents.find(doc => doc.id === id)?.title || '';
+    const state = cited.has(id) ? 'Cited' : reads.has(id) ? 'Read, missing citation' : 'Unread';
+    $('required').append(element('li', [id, title, state].join(' · ')));
+  }
+  $('result').hidden = false;
+  $('submit').hidden = true;
+  $('attempt').textContent = 'Submitted. This case is closed.';
+  render();
+  focusSection('result');
+}
+
+$('search').oninput = $('filter').onchange = renderDirectory;
+$('cite').onclick = () => {
+  if (cited.has(current)) cited.delete(current);
+  else cited.add(current);
+  render();
+};
+$('amount').oninput = () => $('amount').setCustomValidity('');
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  if (busy || caseClosed) return;
+  const amount = Number($('amount').value);
+  if (!Number.isSafeInteger(amount)) {
+    $('amount').setCustomValidity('Enter a smaller whole number.');
+    $('amount').reportValidity();
+    return;
+  }
+  if (!cited.size) {
+    showError(new Error('Open and cite supporting evidence before submitting.'));
+    return;
+  }
+  const payload = {verdict: $('verdict').value, supplier: $('supplier').value.trim(), amount, evidence: [...cited]};
+  lock(true);
+  $('submit').textContent = 'Submitting…';
+  try {
+    const result = await request('submit', payload);
+    caseClosed = true;
+    resolution(result);
+  } catch (error) {
+    if (error instanceof RequestRejected) {
+      showError(error);
+    } else {
+      caseClosed = true;
+      $('grade').textContent = 'Result unavailable';
+      $('result').classList.remove('pass');
+      $('details').hidden = $('submit').hidden = true;
+      $('uncertain').hidden = $('result').hidden = false;
+      $('attempt').textContent = 'Submission status unknown.';
+      render();
+      focusSection('result');
+    }
+  } finally {
+    $('submit').textContent = 'Submit finding →';
+    lock(false);
+  }
+};
+$('retry').onclick = $('next').onclick = start;
+start();
+</script>
+</template>
+</body>
+</html>

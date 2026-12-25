@@ -1,0 +1,36 @@
+services:
+  main:
+    build:
+      context: ./public
+      network: none
+      pull: false
+    command: ["sleep", "infinity"]
+    depends_on:
+      archive:
+        condition: service_healthy
+    volumes:
+      - type: volume
+        source: trace
+        target: /run/archive
+        read_only: true
+        volume:
+          nocopy: true
+  archive:
+    build:
+      context: ./archive
+      network: none
+      pull: false
+    read_only: true
+    restart: "no"
+    volumes:
+      - trace:/run/archive
+    healthcheck:
+      test: ["CMD", "python", "-I", "-B", "-c", "import http.client as h; c=h.HTTPConnection('127.0.0.1',8080,timeout=2); c.request('GET','/health'); assert c.getresponse().status==200"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+networks:
+  default:
+    internal: true
+volumes:
+  trace: {}
